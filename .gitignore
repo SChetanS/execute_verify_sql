@@ -243,3 +243,20 @@ models/
 __pycache__/
 *.pyc
 .venv/
+
+# Large model artifacts and generated training outputs
+outputs/
+models/
+checkpoints/
+*.safetensors
+*.pt
+*.pth
+*.bin
+
+# Local datasets and environments
+data/raw/
+data/processed/
+data/external/
+.venv/
+__pycache__/
+*.pyc

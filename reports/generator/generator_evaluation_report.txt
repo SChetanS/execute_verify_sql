@@ -1,0 +1,4 @@
+T5-small Text-to-SQL Evaluation
+Normalized Exact Match: 13.35%
+Execution Accuracy: 24.37%
+Development examples: 1034

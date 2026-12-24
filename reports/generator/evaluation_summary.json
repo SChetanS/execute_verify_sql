@@ -1,0 +1,12 @@
+{
+    "model": "T5-small",
+    "dataset": "Spider",
+    "training_examples": 7000,
+    "development_examples": 1034,
+    "normalized_exact_match_percent": 13.35,
+    "prediction_execution_rate_percent": 49.61,
+    "execution_result_accuracy_percent": 23.6,
+    "gold_sql_successful": 1032,
+    "predicted_sql_successful": 513,
+    "correct_execution_results": 244
+}
