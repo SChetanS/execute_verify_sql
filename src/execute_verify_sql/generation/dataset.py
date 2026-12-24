@@ -31,27 +31,69 @@ def load_spider_data():
     return train_data, schema_map
 
 
+
 def format_schema(schema):
-    """Convert a Spider database schema into readable text."""
+    table_names = schema["table_names_original"]
+    column_names = schema["column_names_original"]
 
-    table_names = schema["table_names"]
-    column_names = schema["column_names"]
+    primary_keys = set(schema["primary_keys"])
+    foreign_keys = schema["foreign_keys"]
 
+    # Map each column index to its table and column name.
+    column_map = {}
+
+    for column_id, (table_id, column_name) in enumerate(column_names):
+        if table_id == -1:
+            continue
+
+        column_map[column_id] = (
+            table_names[table_id],
+            column_name
+        )
+
+    # Build table descriptions with primary-key annotations.
     tables = []
 
     for table_id, table_name in enumerate(table_names):
-        columns = [
-            column_name
-            for column_table_id, column_name in column_names
-            if column_table_id == table_id
-        ]
+        columns = []
+
+        for column_id, (column_table_id, column_name) in enumerate(column_names):
+            if column_table_id != table_id:
+                continue
+
+            if column_id in primary_keys:
+                columns.append(f"{column_name} [PK]")
+            else:
+                columns.append(column_name)
 
         tables.append(
             f"{table_name} ( {', '.join(columns)} )"
         )
 
-    return " | ".join(tables)
+    # Build foreign-key relationships.
+    foreign_key_descriptions = []
 
+    for source_id, target_id in foreign_keys:
+        if source_id not in column_map or target_id not in column_map:
+            continue
+
+        source_table, source_column = column_map[source_id]
+        target_table, target_column = column_map[target_id]
+
+        foreign_key_descriptions.append(
+            f"{source_table}.{source_column} -> "
+            f"{target_table}.{target_column}"
+        )
+
+    schema_text = " | ".join(tables)
+
+    if foreign_key_descriptions:
+        schema_text += (
+            " foreign keys: "
+            + " ; ".join(foreign_key_descriptions)
+        )
+
+    return schema_text
 
 def create_input(question, schema):
     """Combine natural-language question and schema."""
@@ -91,7 +133,7 @@ def prepare_examples(data, schema_map):
     return examples
 
 
-def tokenize_examples(examples, tokenizer, max_input_length=512,
+def tokenize_examples(examples, tokenizer, max_input_length=1024,
                       max_target_length=256):
     """Tokenize inputs and SQL targets for T5."""
 

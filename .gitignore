@@ -221,3 +221,25 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Datasets
+data/raw/
+data/processed/
+data/external/
+
+# Model checkpoints
+checkpoints/
+models/
+*.pt
+*.pth
+*.bin
+
+# Training outputs and checkpoints
+outputs/
+checkpoints/
+models/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
